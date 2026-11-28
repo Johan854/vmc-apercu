@@ -6,7 +6,7 @@
  * (valeur, moyenne 24 h, seuil de déclenchement) et réglage des seuils.
  * Style verre, thème clair/sombre automatique, éditeur visuel, textes en français.
  */
-const CARD_VERSION = "1.1.1";
+const CARD_VERSION = "1.2.0";
 
 /* === NUANCE COMMUNE v2 (cartes Johan854) === */
 const GV_NUANCES = [["braise", "Braise (rouge)", "#e0524f"], ["ocean", "Océan (bleu)", "#2f8fd8"], ["lagon", "Lagon (turquoise)", "#1fb5a8"], ["foret", "Forêt (vert)", "#3fae5a"], ["lavande", "Lavande (violet)", "#8a63d8"], ["framboise", "Framboise (rose)", "#e05597"], ["ambre", "Ambre (orange)", "#e8902c"], ["ardoise", "Ardoise (neutre)", "#7d8595"]];
@@ -111,11 +111,11 @@ class VmcCard extends HTMLElement {
       const trig = m != null && gap != null ? Math.min(mx != null ? mx : 100, m + gap) : mx;
       const hot = v != null && trig != null && v >= trig;
       const pct = (x) => Math.max(0, Math.min(100, x == null ? 0 : x));
-      return `<div class="room ${hot ? "hot" : ""}"><div class="rn"><b>${esc(r.name)}</b><small>${m != null ? `moyenne 24 h ${m.toFixed(0)} %` : "moyenne en cours de calcul"}${trig != null ? `<br>vitesse 2 à ${trig.toFixed(0)} %` : ""}</small></div>
+      return `<div class="room ${hot ? "hot" : ""}" data-more="${esc(r.humidity)}" role="button" tabindex="0" title="Historique de l'humidité"><div class="rn"><b>${esc(r.name)}</b><small>${m != null ? `<span class="lnk" data-more="${esc(r.mean)}" title="Historique de la moyenne 24 h">moyenne 24 h ${m.toFixed(0)} %</span>` : "moyenne en cours de calcul"}${trig != null ? `<br>vitesse 2 à ${trig.toFixed(0)} %` : ""}</small></div>
         <div class="bar"><i style="width:${pct(v)}%"></i>${m != null ? `<em class="mean" style="left:${pct(m)}%" title="Moyenne 24 h"></em>` : ""}${trig != null ? `<em class="trig" style="left:${pct(trig)}%" title="Seuil de déclenchement"></em>` : ""}</div>
         <div class="rv">${v != null ? `${v.toFixed(0)} %` : "—"}</div></div>`;
     }).join("");
-    const setRow = (label, ent, val, unit, step) => ent && S(ent) ? `<div class="set"><span>${label}</span><button data-n="${esc(ent)}" data-d="${-step}" aria-label="Diminuer">−</button><b>${val != null ? val : "—"} ${unit}</b><button data-n="${esc(ent)}" data-d="${step}" aria-label="Augmenter">+</button></div>` : "";
+    const setRow = (label, ent, val, unit, step) => ent && S(ent) ? `<div class="set"><span>${label}</span><button data-n="${esc(ent)}" data-d="${-step}" aria-label="Diminuer">−</button><b data-more="${esc(ent)}" title="Historique">${val != null ? val : "—"} ${unit}</b><button data-n="${esc(ent)}" data-d="${step}" aria-label="Augmenter">+</button></div>` : "";
     this.shadowRoot.innerHTML = `<style>
       * { box-sizing:border-box; }
       ha-card.dark { --tx:#f4f6fb; --mu:#a9afc0; --bg:var(--g-bg-x,linear-gradient(160deg,#1b1e32 0%,#1f1b2c 55%,#1c1620 100%)); --bd:rgba(255,255,255,.14); --sh:0 .6em 2em rgba(0,0,0,.35); --gl:rgba(255,255,255,.07); --glb:rgba(255,255,255,.13); --fi:rgba(255,255,255,.1); --fib:rgba(255,255,255,.18); }
@@ -138,6 +138,7 @@ class VmcCard extends HTMLElement {
       .btn.main { background:var(--ac); border-color:var(--ac); color:#fff; } .btn ha-icon { --mdc-icon-size:1.2em; }
       .rooms { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:16px; background:var(--gl); border:1px solid var(--glb); }
       .room { display:grid; grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.2em; gap:10px; align-items:center; }
+      [data-more] { cursor:pointer; } .room { border-radius:10px; padding:2px 4px; margin:0 -4px; } .room:hover { background:var(--fi); } .lnk { text-decoration:underline dotted; text-underline-offset:2px; }
       .rn b { font-size:.9em; font-weight:650; } .rn small { display:block; font-size:.7em; color:var(--mu); line-height:1.3; }
       .bar { position:relative; height:8px; border-radius:4px; background:var(--fi); }
       .bar i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:color-mix(in srgb,var(--ac) 70%,transparent); }
@@ -155,7 +156,7 @@ class VmcCard extends HTMLElement {
     </style>
     <ha-card class="${dark ? "dark" : "light"}" style="${gvStyle(c, dark)}">
       <div class="top">${c.image ? `<div class="pic"><img src="${esc(c.image)}" alt=""><div class="fan mini" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="currentColor">${[0, 90, 180, 270].map((a) => `<path transform="rotate(${a} 32 32)" d="M32 30c-2-9 1-20 9-22 6-1 9 5 6 10-3 6-9 9-15 12z"/>`).join("")}<circle cx="32" cy="32" r="5"/></g></svg></div></div>` : `<div class="fan" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="currentColor">${[0, 90, 180, 270].map((a) => `<path transform="rotate(${a} 32 32)" d="M32 30c-2-9 1-20 9-22 6-1 9 5 6 10-3 6-9 9-15 12z"/>`).join("")}<circle cx="32" cy="32" r="5"/></g></svg></div>`}
-        <div class="ttl"><b>${esc(c.name)}</b><span class="sp">${unk ? "?" : v2 ? "Vitesse 2" : "Vitesse 1"}</span><small>${reason}</small>${pw != null ? `<div class="pw">Consommation du circuit : ${pw.toFixed(0)} W</div>` : ""}</div></div>
+        <div class="ttl"><b>${esc(c.name)}</b><span class="sp" data-more="${esc(c.relay_entity)}" role="button" tabindex="0" title="Historique du relais">${unk ? "?" : v2 ? "Vitesse 2" : "Vitesse 1"}</span><small>${reason}</small>${pw != null ? `<div class="pw" data-more="${esc(c.power_entity)}" role="button" tabindex="0">Consommation du circuit : ${pw.toFixed(0)} W</div>` : ""}</div></div>
       ${v2 ? `<div class="tm"><span><ha-icon icon="mdi:timer-outline"></ha-icon>Vitesse 2 depuis ${lng(since)}</span><span class="bk"><ha-icon icon="mdi:fan-speed-1"></ha-icon>${backTxt}</span></div>` : ""}
       <div class="act">${left != null ? `<button class="btn" data-a="stop"><ha-icon icon="mdi:fan-speed-1"></ha-icon>Revenir en vitesse 1</button><button class="btn main" data-a="boost"><ha-icon icon="mdi:timer-refresh-outline"></ha-icon>Relancer 30 min</button>`
         : `<button class="btn main" data-a="boost" ${timer ? "" : "disabled"}><ha-icon icon="mdi:fan-speed-2"></ha-icon>Vitesse 2 · 30 min</button>`}</div>
@@ -167,6 +168,12 @@ class VmcCard extends HTMLElement {
       if (b.dataset.a === "boost") h.callService("timer", "start", { entity_id: c.timer_entity });
       else h.callService("timer", "cancel", { entity_id: c.timer_entity });
     }));
+    const more = (id) => this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
+    r.querySelectorAll("[data-more]").forEach((el) => {
+      const go = (ev) => { ev.stopPropagation(); const id = el.dataset.more; if (id) more(id); };
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(ev); } });
+    });
     r.querySelectorAll(".set button").forEach((b) => b.addEventListener("click", () => {
       const e = b.dataset.n, st = S(e), v = num(st); if (v == null) return;
       const a = st.attributes, nv = Math.max(a.min != null ? a.min : -Infinity, Math.min(a.max != null ? a.max : Infinity, v + Number(b.dataset.d)));
