@@ -6,7 +6,7 @@
  * (valeur, moyenne 24 h, seuil de déclenchement) et réglage des seuils.
  * Style verre, thème clair/sombre automatique, éditeur visuel, textes en français.
  */
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.2.1";
 
 /* === NUANCE COMMUNE v2 (cartes Johan854) === */
 const GV_NUANCES = [["braise", "Braise (rouge)", "#e0524f"], ["ocean", "Océan (bleu)", "#2f8fd8"], ["lagon", "Lagon (turquoise)", "#1fb5a8"], ["foret", "Forêt (vert)", "#3fae5a"], ["lavande", "Lavande (violet)", "#8a63d8"], ["framboise", "Framboise (rose)", "#e05597"], ["ambre", "Ambre (orange)", "#e8902c"], ["ardoise", "Ardoise (neutre)", "#7d8595"]];
@@ -63,7 +63,11 @@ class VmcCard extends HTMLElement {
   static getConfigElement() { return document.createElement("vmc-card-editor"); }
   static getStubConfig() { return { ...DEFAULTS }; }
   constructor() { super(); this.attachShadow({ mode: "open" }); }
-  setConfig(c) { this._config = { ...DEFAULTS, ...(c || {}) }; if (!Array.isArray(this._config.rooms)) this._config.rooms = []; this._sig = ""; this._render(); }
+  setConfig(c) { this._config = { ...DEFAULTS, ...(c || {}) }; // Pièces : liste attendue ; un objet est converti, une liste vide ou invalide reprend les pièces par défaut
+    let rm = this._config.rooms;
+    if (rm && !Array.isArray(rm) && typeof rm === "object") rm = Object.values(rm);
+    rm = Array.isArray(rm) ? rm.filter((r) => r && typeof r === "object" && r.humidity) : [];
+    this._config.rooms = rm.length ? rm : DEFAULTS.rooms; this._sig = ""; this._render(); }
   set hass(h) {
     this._hass = h; const c = this._config;
     const ids = [c.relay_entity, c.timer_entity, c.humidity_entity, c.power_entity, c.gap_entity, c.max_entity, ...c.rooms.flatMap((r) => [r.humidity, r.mean])];
