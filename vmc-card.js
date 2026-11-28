@@ -6,7 +6,7 @@
  * (valeur, moyenne 24 h, seuil de déclenchement) et réglage des seuils.
  * Style verre, thème clair/sombre automatique, éditeur visuel, textes en français.
  */
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.1.1";
 
 /* === NUANCE COMMUNE v2 (cartes Johan854) === */
 const GV_NUANCES = [["braise", "Braise (rouge)", "#e0524f"], ["ocean", "Océan (bleu)", "#2f8fd8"], ["lagon", "Lagon (turquoise)", "#1fb5a8"], ["foret", "Forêt (vert)", "#3fae5a"], ["lavande", "Lavande (violet)", "#8a63d8"], ["framboise", "Framboise (rose)", "#e05597"], ["ambre", "Ambre (orange)", "#e8902c"], ["ardoise", "Ardoise (neutre)", "#7d8595"]];
@@ -46,9 +46,9 @@ const DEFAULTS = {
   gap_entity: "input_number.vmc_ecart_humidite",
   max_entity: "input_number.vmc_seuil_humidite_max",
   rooms: [
-    { name: "Salle de bain", humidity: "sensor.sonde_salle_de_bain_humidity", mean: "sensor.humidite_salle_de_bain_moyenne_24_h" },
+    { name: "Salle de bain", humidity: "sensor.salle_de_bain_seche_serviette_humidite_salle_de_bain", mean: "sensor.humidite_salle_de_bain_moyenne_24_h" },
     { name: "Cuisine", humidity: "sensor.sonde_cuisine_humidity", mean: "sensor.humidite_cuisine_moyenne_24_h" },
-    { name: "Suite", humidity: "sensor.sonde_suite_humidity", mean: "sensor.humidite_suite_moyenne_24_h" },
+    { name: "Suite", humidity: "sensor.esp_suite_humidite_salle_de_bain_suite", mean: "sensor.humidite_suite_moyenne_24_h" },
   ],
   show_settings: true,
   image: "", // photo de la VMC (fond transparent), ex. /local/image/vmc-aldes.png
